@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Викторина: Путешествие во времени</title>
+<style>
+  body {
+    font-family: sans-serif;
+    background: #1e1b2e;
+    color: #f2e9d8;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  h1 { color: #f5d488; font-size: 24px; }
+  h2 { font-size: 20px; margin-bottom: 8px; }
+  p { line-height: 1.5; }
+
+  .answer {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    border-radius: 12px;
+    border: 1px solid #c99a3a;
+    background: #3a2f1a;
+    color: #f5d488;
+    font-size: 16px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .answer:hover:not(:disabled) { background: #4d3f22; }
+  .answer:disabled { opacity: 0.5; cursor: default; }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    background: #f5d488;
+    color: #2b1d05;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .good { color: #8fe0a8; font-weight: bold; }
+  .bad { color: #ff9b9b; font-weight: bold; }
+  .small { color: #999; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ==== ВОПРОСЫ ====
+// right — правильный ответ, options — два неверных.
+const QUESTIONS = [
+  { q: "Что строили в Древнем Египте?", right: "Пирамиды", options: ["Колизей", "Замки"] },
+  { q: "На чём писали египтяне?", right: "На папирусе", options: ["На бересте", "На стекле"] },
+  { q: "Кто правил Древним Египтом?", right: "Фараон", options: ["Рыцарь", "Император"] },
+  { q: "Какая река протекает через Египет?", right: "Нил", options: ["Волга", "Тибр"] },
+  { q: "Где придумали Олимпийские игры?", right: "В Древней Греции", options: ["В Древнем Риме", "В Египте"] },
+  { q: "Как называется храм богини Афины?", right: "Парфенон", options: ["Колизей", "Собор"] },
+  { q: "Кто был верховным богом у греков?", right: "Зевс", options: ["Ра", "Тор"] },
+  { q: "Кто жил в замке и сражался в доспехах?", right: "Рыцарь", options: ["Фараон", "Легионер"] },
+  { q: "Чем окружали замки для защиты?", right: "Рвом с водой", options: ["Пирамидами", "Стадионом"] },
+  { q: "Кто обычно переписывал книги в Средневековье?", right: "Монахи", options: ["Рыцари", "Крестьяне"] }
+];
+
+// ==== СОСТОЯНИЕ ====
+let index = 0;          // номер текущего вопроса
+let screen = "start";   // start | quiz | final
+
+// ==== ОТРИСОВКА ====
+function render() {
+  const app = document.getElementById("app");
+
+  if (screen === "start") {
+    app.innerHTML = `
+      <h1>Путешествие во времени</h1>
+      <p>Отвечай на вопросы о разных эпохах!</p>
+      <p class="small">Всего вопросов: ${QUESTIONS.length}</p>
+      <button class="btn" onclick="start()">Начать</button>`;
+    return;
+  }
+
+  if (screen === "final") {
+    app.innerHTML = `
+      <h1>Готово!</h1>
+      <p>Вы ответили на все вопросы. Молодцы!</p>
+      <button class="btn" onclick="restart()">Играть снова</button>`;
+    return;
+  }
+
+  const item = QUESTIONS[index];
+
+  // Собираем ответы и перемешиваем
+  const answers = [item.right, ...item.options];
+  for (let i = answers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [answers[i], answers[j]] = [answers[j], answers[i]];
+  }
+
+  app.innerHTML = `
+    <p class="small">Вопрос ${index + 1} из ${QUESTIONS.length}</p>
+    <h2>${item.q}</h2>
+    ${answers.map(a =>
+      `<button class="answer" onclick="answer('${a.replace(/'/g, "\\'")}')">${a}</button>`
+    ).join("")}
+    <div id="feedback"></div>`;
+}
+
+// ==== ДЕЙСТВИЯ ====
+function start() {
+  screen = "quiz";
+  render();
+}
+
+function restart() {
+  index = 0;
+  screen = "start";
+  render();
+}
+
+function answer(chosen) {
+  const item = QUESTIONS[index];
+  const fb = document.getElementById("feedback");
+
+  if (chosen === item.right) {
+    document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+    fb.innerHTML = `<p class="good">✅ Верно!</p>`;
+
+    setTimeout(() => {
+      index++;
+      if (index >= QUESTIONS.length) {
+        screen = "final";
+      }
+      render();
+    }, 900);
+  } else {
+    fb.innerHTML = `<p class="bad">Неверно, попробуй ещё.</p>`;
+  }
+}
+
+// ==== СТАРТ ====
+render();
+</script>
+</body>
+</html>
